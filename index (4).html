@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bienvenue en classe — Rituel du matin</title>
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts: Fraunces (display, warm/characterful) + Inter (body, highly legible for projection) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --riviera:   #1B5470; /* Improv */
+    --provence:  #C4842E; /* Tongue Twister */
+    --quebec:    #A6373C; /* Ice-Breaker */
+    --lavender:  #7C6A9C; /* Writing Prompt */
+    --terracotta:#B5622E; /* Photo Description */
+    --cream:     #FBF5EA;
+    --ink:       #2B2420;
+  }
+  body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--cream); color: var(--ink); }
+  .font-display { font-family: 'Fraunces', Georgia, serif; }
+
+  .scallop-divider {
+    height: 14px;
+    background-image: radial-gradient(circle at 10px -2px, transparent 10px, var(--cream) 11px);
+    background-size: 20px 20px;
+    background-position: top;
+  }
+
+  .category-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .category-card:hover { transform: translateY(-3px); }
+  .category-card:active { transform: translateY(0px) scale(0.98); }
+
+  #shuffle-stage { height: 200px; }
+  .shuffle-deck { position: relative; width: 120px; height: 168px; }
+  .shuffle-card {
+    position: absolute; top: 0; left: 0; width: 120px; height: 168px;
+    border-radius: 14px; border: 3px solid white;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.15) 0 8px, transparent 8px 16px);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.85); font-size: 1.75rem;
+  }
+  .shuffle-card.animate-a { animation: shuffleA 0.85s ease-in-out infinite; }
+  .shuffle-card.animate-b { animation: shuffleB 0.85s ease-in-out infinite; }
+  @keyframes shuffleA {
+    0%   { transform: translate(0,0) rotate(0deg); }
+    25%  { transform: translate(-36px,-6px) rotate(-10deg); }
+    50%  { transform: translate(0,-14px) rotate(0deg); }
+    75%  { transform: translate(32px,-6px) rotate(9deg); }
+    100% { transform: translate(0,0) rotate(0deg); }
+  }
+  @keyframes shuffleB {
+    0%   { transform: translate(0,0) rotate(0deg); }
+    25%  { transform: translate(30px,4px) rotate(8deg); }
+    50%  { transform: translate(0,10px) rotate(0deg); }
+    75%  { transform: translate(-34px,4px) rotate(-9deg); }
+    100% { transform: translate(0,0) rotate(0deg); }
+  }
+
+  @keyframes landPop {
+    0%   { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .land-pop { animation: landPop 0.35s ease-out; }
+
+  @keyframes gentlePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .timer-pulse { animation: gentlePulse 1s ease-in-out 3; }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- ============ HEADER ============ -->
+  <header class="text-center pt-10 pb-6 px-4" style="background-color: var(--riviera);">
+    <h1 class="font-display text-white text-4xl md:text-6xl font-semibold">Bienvenue en classe</h1>
+    <p class="text-white/80 mt-3 text-sm md:text-base max-w-xl mx-auto">
+      Choisis une catégorie pour commencer la classe d'aujourd'hui.
+    </p>
+  </header>
+  <div class="scallop-divider" style="background-color: var(--riviera);"></div>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-10">
+
+    <!-- Category buttons -->
+    <section id="category-grid" class="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-5">
+      <!-- Buttons are rendered by JS from CATEGORIES below, but kept semantic here -->
+    </section>
+
+    <!-- Shuffle animation stage -->
+    <section id="shuffle-stage" class="hidden mt-10 flex items-center justify-center">
+      <div class="shuffle-deck">
+        <div class="shuffle-card animate-a" style="animation-delay:0s; z-index:5;">✦</div>
+        <div class="shuffle-card animate-b" style="animation-delay:-0.15s; z-index:4;">✦</div>
+        <div class="shuffle-card animate-a" style="animation-delay:-0.3s; z-index:3;">✦</div>
+        <div class="shuffle-card animate-b" style="animation-delay:-0.45s; z-index:2;">✦</div>
+        <div class="shuffle-card animate-a" style="animation-delay:-0.6s; z-index:1;">✦</div>
+      </div>
+    </section>
+
+    <!-- Reveal area -->
+    <section id="reveal-area" class="mt-10 hidden">
+      <div class="bg-white rounded-2xl shadow-lg border border-black/5 p-6 md:p-10 text-center">
+        <p id="reveal-category-label" class="uppercase tracking-widest text-xs md:text-sm font-semibold mb-3"></p>
+        <p id="reveal-text" class="font-display text-2xl md:text-4xl leading-snug"></p>
+
+        <div id="reveal-image-wrap" class="hidden mt-6 flex flex-col items-center gap-4">
+          <div id="photo-placeholder" class="w-full max-w-md aspect-video rounded-xl bg-black/5 border border-black/10 flex items-center justify-center text-black/30 text-sm">
+            [ Emplacement photo — à ajouter par l'enseignant·e ]
+          </div>
+          <a id="photo-link" href="#" target="_blank" rel="noopener" class="hidden px-5 py-3 rounded-xl border-2 text-sm font-semibold" style="border-color: var(--terracotta); color: var(--terracotta);">
+            🖼️ Voir la photo (nouvel onglet)
+          </a>
+          <button id="expressions-btn" class="px-4 py-2 rounded-full border-2 text-sm font-semibold transition-colors" style="border-color: var(--terracotta); color: var(--terracotta);">
+            💡 Expressions utiles
+          </button>
+        </div>
+
+        <!-- Re-spin (one allowed per turn) -->
+        <div class="mt-5">
+          <button id="respin-btn" class="px-4 py-2 rounded-full border-2 text-sm font-semibold transition-colors">🔁 Re-tirage (1 fois)</button>
+        </div>
+
+        <!-- Timer -->
+        <div id="timer-block" class="mt-8 pt-6 border-t border-black/10 flex flex-col items-center">
+          <div class="flex items-center gap-3 mb-3">
+            <button id="timer-minus" class="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 text-lg leading-none flex items-center justify-center" aria-label="Diminuer d'une minute">–</button>
+            <span id="timer-display" class="font-display text-4xl md:text-5xl tabular-nums w-28">03:00</span>
+            <button id="timer-plus" class="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 text-lg leading-none flex items-center justify-center" aria-label="Ajouter une minute">+</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="timer-start" class="px-5 py-2 rounded-full text-white text-sm font-semibold" style="background-color: var(--riviera);">Démarrer</button>
+            <button id="timer-reset" class="px-5 py-2 rounded-full bg-black/5 hover:bg-black/10 text-sm font-semibold">Réinitialiser</button>
+          </div>
+          <p id="timer-done-msg" class="hidden mt-3 text-sm font-semibold" style="color: var(--quebec);">⏰ Le temps est écoulé !</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Useful Expressions modal — pops up for "Photo mystérieuse" -->
+  <div id="expressions-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 relative">
+      <button id="expressions-close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-lg" aria-label="Fermer">✕</button>
+      <h2 class="font-display text-2xl font-semibold mb-1" style="color: var(--terracotta);">💡 Expressions utiles</h2>
+      <p class="text-sm text-black/50 mb-5">Pour décrire une photo et pratiquer la circonlocution.</p>
+
+      <div class="space-y-5 text-left">
+        <div>
+          <h3 class="font-semibold text-sm uppercase tracking-wide mb-2" style="color: var(--terracotta);">Pour situer</h3>
+          <ul class="text-sm space-y-1 text-black/80">
+            <li>Au premier plan… / À l'arrière-plan…</li>
+            <li>En haut à gauche / En bas à droite…</li>
+            <li>Au centre de la photo…</li>
+            <li>À côté de… / Derrière… / Devant…</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-sm uppercase tracking-wide mb-2" style="color: var(--terracotta);">Pour décrire</h3>
+          <ul class="text-sm space-y-1 text-black/80">
+            <li>On voit… / On aperçoit…</li>
+            <li>Il y a… / Cette photo montre…</li>
+            <li>Ça représente…</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-sm uppercase tracking-wide mb-2" style="color: var(--terracotta);">Pour émettre une hypothèse</h3>
+          <ul class="text-sm space-y-1 text-black/80">
+            <li>On dirait que…</li>
+            <li>Il semble que… / Ça pourrait être…</li>
+            <li>Peut-être que…</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-sm uppercase tracking-wide mb-2" style="color: var(--terracotta);">Pour la circonlocution (quand le mot manque)</h3>
+          <ul class="text-sm space-y-1 text-black/80">
+            <li>C'est une sorte de…</li>
+            <li>C'est un objet/truc qui sert à…</li>
+            <li>Ça ressemble à…</li>
+            <li>C'est le contraire de…</li>
+            <li>C'est quelque chose qu'on utilise pour…</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center text-xs text-black/40 py-6">
+    Aucune donnée n'est collectée. Tout reste dans ce navigateur.
+  </footer>
+
+  <script>
+    /* =========================================================
+       ACTIVITY DATA
+       ---------------------------------------------------------
+       Easy-to-edit content lives here, separate from app logic.
+       Add/remove entries freely — just keep the same format.
+       Each activity: { text: "...", duration: minutes, imageUrl: "optional, photo category only" }
+       ========================================================= */
+    const CATEGORIES = [
+      {
+        id: "improv",
+        label: "Jeu d'improvisation",
+        color: "var(--riviera)",
+        activities: [
+          { text: "À l'aide : 2-4 joueurs improvisent une scène. Les autres regardent et restent prêts. Dès qu'un joueur se sent dépassé ou bloqué, il crie « À l'aide ! » et un joueur en attente saute immédiatement en scène pour sauver la scène.", duration: 3 },
+          { text: "Apporte ton objet : On demande des objets que le public a sur lui. L'un des objets proposés est remis sur scène et joué dans un « show de vente » dans lequel on vante l'objet.", duration: 3 },
+          { text: "Association nom-adjectif : Deux groupes forment des files face à face. Le premier dit un nom et se place à l'arrière de la file opposée. Celui d'en face associe un adjectif et se place à l'arrière de la première file. Le suivant associe un nom à cet adjectif, et ainsi de suite.", duration: 4 },
+          { text: "Boom boom Chicago : Le joueur 1 commence par une activité physique (e.g., se brosser les dents). Le joueur 2 entre, nomme l'activité et introduit un problème (e.g., Pourquoi te brosses-tu les dents avec du beurre ?). Le premier joueur répond et la scène se termine. À répéter avec d'autres joueurs.", duration: 3 },
+          { text: "Cercle d'association : Tous les joueurs forment un cercle. Un joueur commence en disant un mot à haute voix à son voisin. Celui-ci associe à ce terme un nouveau mot et le dit au joueur suivant, etc. Il n'y a pas de réponse « fausse ». L'important est de trouver un rythme commun et de voir naître un certain flux de termes.", duration: 3 },
+          { text: "Balle sonore : Tout le monde se met en cercle. Une personne forme une balle imaginaire et l'accompagne d'un son, d'un bruit ou d'un cri inventé librement. Ensuite elle envoie la balle sonore à quelqu'un d'autre. Celui ou celle qui attrape la balle répète d'abord le son de l'envoyeur, forme ensuite une nouvelle balle avec un nouveau son et la transmet. Et ainsi de suite ; il faut toujours répéter d'abord le son de l'envoyeur avant de former la nouvelle balle.", duration: 4 },
+          { text: "Charade mal compris : Un joueur reçoit de la prof un mot facile à deviner. Le joueur donne la catégorie du mot (animal, personne, chose) et essaie de faire deviner le mot en faisant une pantomime. Les camarades interprètent volontairement mal la pantomime, devinant tout sauf la réponse évidente. Les faux pas créent des réponses hilarantes.", duration: 3 },
+          { text: "Bingo : Une scène avec 3 personnes est jouée. Dès qu'un chiffre est prononcé dans le dialogue, les joueurs changent de place et reprennent le personnage de celui dont ils occupent désormais la position. Cela peut devenir très frénétique quand les élèves intègrent volontairement beaucoup de chiffres.", duration: 4 },
+          { text: "Avant les nouvelles : En préparation, l'animateur demande à la classe 2-3 mots au hasard – les noms fonctionnent toujours – et en construit un titre de journal. Par exemple, si la classe dit « sports, Loomis, automne », un titre possible serait « Loomis décide d'adopter les e-sports cet automne ». Les acteurs doivent alors jouer une scène dont le point culminant correspond au titre.", duration: 3 },
+          { text: "Entre le préfet : 3 élèves seront sur scène dont 2 sont des camarades de chambre et le 3e est le préfet. Le préfet doit essayer de résoudre un conflit entre les camarades.", duration: 5 }
+        ]
+      },
+      {
+        id: "tongue-twister",
+        label: "Vire-langue",
+        color: "var(--provence)",
+        activities: [
+          { text: "Les excuses : https://www.youtube.com/shorts/G0-90GHINR8", duration: 2 },
+          { text: "Chez Serge : https://www.youtube.com/shorts/vYCb8gaPdxI", duration: 2 },
+          { text: "Six saucissons : https://www.youtube.com/watch?v=wceNGF1Xkg0", duration: 2 },
+          { text: "Trois petites truites : https://www.youtube.com/watch?v=Pm0d2UMohz0", duration: 2 },
+          { text: "Coco le crocodile : https://www.youtube.com/watch?v=Z1ed-anUOMk", duration: 2 },
+          { text: "Poisson sans boisson : https://www.youtube.com/watch?v=jO6eipMAed4", duration: 3 },
+          { text: "Le Blé sèche : https://www.youtube.com/watch?v=UiXrw_QP09s", duration: 2 },
+          { text: "Écartons ton carton : https://www.youtube.com/shorts/o5L2maI1dVQ", duration: 3 },
+          { text: "12 Douches Douces : https://www.youtube.com/watch?v=x2UbWXijjsk&list=PLuT0u2X0m8iXEhQ9pPkZBCcMCbTof7kc9&index=6", duration: 2 },
+          { text: "Le Tutu de tulle : https://www.youtube.com/watch?v=KeN6sLrVfPg&list=PLuT0u2X0m8iXEhQ9pPkZBCcMCbTof7kc9&index=11", duration: 3 }
+        ]
+      },
+      {
+        id: "icebreaker",
+        label: "Brise-glace",
+        color: "var(--quebec)",
+        activities: [
+          { text: "Partage une vérité et un mensonge à propos de ton été. Ensuite, tes camarades de classe deviendront quel est le mensonge.", duration: 3 },
+          { text: "Une chaise est le seul accessoire sur scène. Sans parler, une personne mime une scène en se servant de la chaise. Les autres élèves devinent ce que fait l'acteur.rice. Celui.le qui devine correctement joue la prochaine scène.", duration: 5 },
+          { text: "Tu vas passer le prochain mois sur une île déserte et tu as le droit d'apporter 3 objets. Lesquels apporterais-tu et pourquoi?", duration: 4 },
+          { text: "Pancakes ou gaufres : Le premier joueur est confronté à un choix entre deux objets, institutions ou idées comparables, à commencer par les pancakes et les gaufres. Il ou elle doit préserver l'un des deux choix et, ce faisant, sacrifier l'autre. Cependant, chaque décision s'accompagne de lourdes conséquences : l'objet/l'institution/l'idée abandonné(e) cesse d'avoir jamais existé. Après avoir choisi, ce même joueur propose un nouveau face-à-face qui inclut l'élément qu'il ou elle a choisi au tour précédent et c'est au prochain joueur de choisir. Le jeu se poursuit de cette manière à mesure que les choix deviennent de plus en plus difficiles.", duration: 5 },
+          { text: "Le Vent de l'ouest : Pour commencer, disposez d'abord des chaises pour former un cercle (toutes les chaises orientées vers l'intérieur, vers le milieu). Il faut que le nombre de chaises égale le nombre de personnes dans la salle, moins un. Un joueur commence au milieu, debout. Il ou elle commence par dire « Le grand vent souffle pour tous ceux qui... » puis énonce une caractéristique qui est vraie pour lui ou elle. Par exemple, si la personne est déjà allée au Canada, elle peut dire : « Le grand vent souffle pour tous ceux qui sont déjà allés au Canada ». Tous les joueurs qui sont déjà allés au Canada doivent se lever et trouver rapidement un nouveau siège situé à plus de 2 chaises d'eux. Le joueur qui ne parvient pas à trouver un siège vacant, devient la nouvelle personne au milieu.", duration: 3 },
+          { text: "Boule de neige : Tout le monde écrit un fait à propos de lui-même sur un bout de papier, le froisse, et le jette au milieu de la salle. Une personne lit chaque bout de papier à haute voix et la classe devine qui l'a écrit.", duration: 4 },
+          { text: "Mettez-vous en rang selon votre âge, du plus jeune au plus âgé, SANS PARLER.", duration: 2 },
+          { text: "Attrape-moi si tu peux : Tous les joueurs se placent debout en deux lignes face-à-face. Chaque joueur regarde attentivement son partenaire en face en essayant de mémoriser son apparence. Ensuite, on ferme les yeux et tous font un petit changement discret sur eux-mêmes. On ouvre les yeux, et on essaie de trouver le changement de son partenaire.", duration: 4 },
+          { text: "Choisis un objet – autre que ton téléphone - dans ton sac à dos et décris son importance à voix haute à ton partenaire.", duration: 3 },
+          { text: "Speed dating : Les élèves se mettent en deux cercles concentriques face-à-face. La prof pose une question ou nomme un sujet de discussion et les élèves en parlent. Après 90 secondes, la conversation s'arrête et un cercle reste fixe tandis que l'autre se décale d'une place. Et ainsi de suite.", duration: 6 }
+        ]
+      },
+      {
+        id: "writing",
+        label: "Amorce d'écriture",
+        color: "var(--lavender)",
+        activities: [
+          { text: "Comment es-tu arrivé ici ?", duration: 3 },
+          { text: "Décris une fois quand tu t'es perdu.e.", duration: 4 },
+          { text: "Où seras-tu dans 5 ans ?", duration: 5 },
+          { text: "Quelle est la dernière chose qui t'a fait rire ?", duration: 3 },
+          { text: "Transforme la dernière chanson que tu as écoutée en histoire.", duration: 4 },
+          { text: "Tu habites une île déserte. Quelle est ta routine du matin ?", duration: 5 },
+          { text: "Décris un moment où tu étais mal à l'aise.", duration: 3 },
+          { text: "Tu ouvres le dernier livre du monde…", duration: 4 },
+          { text: "Tu as le pouvoir d'arrêter le temps. Qu'en feras-tu ?", duration: 3 },
+          { text: "Il avait planifié ce jour pendant des années…", duration: 5 }
+        ]
+      },
+      {
+        id: "photo",
+        label: "Photo mystérieuse",
+        color: "var(--terracotta)",
+        activities: [
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 3, imageUrl: "https://www.nytimes.com/2026/05/07/learning/whats-going-on-in-this-picture-may-11-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 4, imageUrl: "https://www.nytimes.com/2026/02/26/learning/whats-going-on-in-this-picture-march-2-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 3, imageUrl: "https://www.nytimes.com/2026/04/30/learning/whats-going-on-in-this-picture-may-4-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 4, imageUrl: "https://www.nytimes.com/2026/01/29/learning/whats-going-on-in-this-picture-feb-2-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 3, imageUrl: "https://www.nytimes.com/2026/02/05/learning/whats-going-on-in-this-picture-feb-9-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 4, imageUrl: "https://www.nytimes.com/2026/04/23/learning/whats-going-on-in-this-picture-april-27-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 3, imageUrl: "https://www.nytimes.com/2026/01/08/learning/whats-going-on-in-this-picture-jan-12-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 4, imageUrl: "https://www.nytimes.com/2026/01/16/learning/whats-going-on-in-this-picture-jan-26-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 3, imageUrl: "https://www.nytimes.com/2026/04/02/learning/whats-going-on-in-this-picture-april-13-2026.html" },
+          { text: "Qu'est-ce qui se passe dans cette photo? Décris tout ce que tu vois, en employant la circonlocution.", duration: 5, imageUrl: "https://www.nytimes.com/2026/03/05/learning/whats-going-on-in-this-picture-march-16-2026.html" }
+        ]
+      }
+    ];
+
+    /* ============ RENDER CATEGORY BUTTONS ============ */
+    const grid = document.getElementById("category-grid");
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "category-card rounded-2xl shadow-md p-5 md:p-7 text-white font-display font-semibold text-base md:text-xl flex items-center justify-center text-center min-h-[100px] md:min-h-[140px]";
+      btn.style.backgroundColor = cat.color;
+      btn.textContent = cat.label;
+      btn.addEventListener("click", () => revealActivity(cat));
+      grid.appendChild(btn);
+    });
+
+    /* ============ REVEAL, WITH CARD-SHUFFLE ANIMATION ============ */
+    const shuffleStage = document.getElementById("shuffle-stage");
+    const shuffleCards = shuffleStage.querySelectorAll(".shuffle-card");
+    const revealArea = document.getElementById("reveal-area");
+    const revealLabel = document.getElementById("reveal-category-label");
+    const revealText = document.getElementById("reveal-text");
+    const revealImageWrap = document.getElementById("reveal-image-wrap");
+    const photoPlaceholder = document.getElementById("photo-placeholder");
+    const photoLink = document.getElementById("photo-link");
+    const respinBtn = document.getElementById("respin-btn");
+
+    const SHUFFLE_DURATION_MS = 1300;
+
+    let currentCategory = null;
+    let respinUsed = false;
+
+    function revealActivity(cat) {
+      currentCategory = cat;
+      respinUsed = false;
+      updateRespinButton();
+      startShuffle(cat);
+    }
+
+    function startShuffle(cat) {
+      revealArea.classList.add("hidden");
+      shuffleCards.forEach(card => { card.style.backgroundColor = cat.color; });
+      shuffleStage.classList.remove("hidden");
+      shuffleStage.classList.add("flex");
+
+      setTimeout(() => {
+        shuffleStage.classList.add("hidden");
+        shuffleStage.classList.remove("flex");
+        showResult(cat);
+      }, SHUFFLE_DURATION_MS);
+    }
+
+    function updateRespinButton() {
+      if (respinUsed) {
+        respinBtn.disabled = true;
+        respinBtn.textContent = "Re-tirage déjà utilisé";
+        respinBtn.style.borderColor = "rgba(0,0,0,0.15)";
+        respinBtn.style.color = "rgba(0,0,0,0.35)";
+        respinBtn.style.backgroundColor = "transparent";
+        respinBtn.classList.remove("hover:opacity-90");
+      } else {
+        respinBtn.disabled = false;
+        respinBtn.textContent = "🔁 Re-tirage (1 fois)";
+        respinBtn.style.borderColor = currentCategory ? currentCategory.color : "var(--riviera)";
+        respinBtn.style.color = currentCategory ? currentCategory.color : "var(--riviera)";
+        respinBtn.style.backgroundColor = "transparent";
+        respinBtn.classList.add("hover:opacity-90");
+      }
+    }
+
+    respinBtn.addEventListener("click", () => {
+      if (!currentCategory || respinUsed) return;
+      respinUsed = true;
+      updateRespinButton();
+      startShuffle(currentCategory);
+    });
+
+    /* Escape HTML, then turn any raw URL into a clickable link.
+       Used so tongue-twister video links (and anything similar) become clickable. */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+    function linkifyText(str) {
+      const escaped = escapeHtml(str);
+      return escaped.replace(/(https?:\/\/[^\s]+)/g, (url) =>
+        `<a href="${url}" target="_blank" rel="noopener" class="underline decoration-2 underline-offset-2">${url}</a>`
+      );
+    }
+
+    function showResult(cat) {
+      const activity = cat.activities[Math.floor(Math.random() * cat.activities.length)];
+
+      revealLabel.textContent = cat.label;
+      revealLabel.style.color = cat.color;
+      revealText.innerHTML = linkifyText(activity.text);
+
+      if (cat.id === "photo") {
+        revealImageWrap.classList.remove("hidden");
+        if (activity.imageUrl) {
+          photoPlaceholder.classList.add("hidden");
+          photoLink.classList.remove("hidden");
+          photoLink.href = activity.imageUrl;
+        } else {
+          photoPlaceholder.classList.remove("hidden");
+          photoLink.classList.add("hidden");
+        }
+      } else {
+        revealImageWrap.classList.add("hidden");
+      }
+
+      revealArea.classList.remove("hidden");
+      revealArea.querySelector("div").classList.remove("land-pop");
+      void revealArea.querySelector("div").offsetWidth;
+      revealArea.querySelector("div").classList.add("land-pop");
+
+      revealArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      setupTimer(activity.duration || 3, cat.color);
+
+      if (cat.id === "photo") {
+        setTimeout(openExpressionsModal, 400);
+      } else {
+        closeExpressionsModal();
+      }
+    }
+
+    /* ============ USEFUL EXPRESSIONS MODAL (photo category) ============ */
+    const expressionsModal = document.getElementById("expressions-modal");
+    const expressionsBtn = document.getElementById("expressions-btn");
+    const expressionsClose = document.getElementById("expressions-close");
+
+    function openExpressionsModal() {
+      expressionsModal.classList.remove("hidden");
+      expressionsModal.classList.add("flex");
+    }
+    function closeExpressionsModal() {
+      expressionsModal.classList.add("hidden");
+      expressionsModal.classList.remove("flex");
+    }
+
+    expressionsBtn.addEventListener("click", openExpressionsModal);
+    expressionsClose.addEventListener("click", closeExpressionsModal);
+    expressionsModal.addEventListener("click", (e) => {
+      if (e.target === expressionsModal) closeExpressionsModal();
+    });
+
+    /* ============ TIMER ============ */
+    const timerDisplay = document.getElementById("timer-display");
+    const timerStartBtn = document.getElementById("timer-start");
+    const timerResetBtn = document.getElementById("timer-reset");
+    const timerMinusBtn = document.getElementById("timer-minus");
+    const timerPlusBtn = document.getElementById("timer-plus");
+    const timerDoneMsg = document.getElementById("timer-done-msg");
+
+    let timerTotalSeconds = 180;
+    let timerRemainingSeconds = 180;
+    let timerIntervalId = null;
+    let timerAccentColor = "var(--riviera)";
+
+    function formatTime(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+      const s = (totalSeconds % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderTimer() {
+      timerDisplay.textContent = formatTime(timerRemainingSeconds);
+    }
+
+    function setupTimer(minutes, accentColor) {
+      stopTimerInterval();
+      timerTotalSeconds = Math.max(1, Math.round(minutes * 60));
+      timerRemainingSeconds = timerTotalSeconds;
+      timerAccentColor = accentColor;
+      timerStartBtn.style.backgroundColor = accentColor;
+      timerStartBtn.textContent = "Démarrer";
+      timerDoneMsg.classList.add("hidden");
+      timerDisplay.classList.remove("timer-pulse");
+      renderTimer();
+    }
+
+    function stopTimerInterval() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function startTimer() {
+      if (timerIntervalId || timerRemainingSeconds <= 0) return;
+      timerDoneMsg.classList.add("hidden");
+      timerDisplay.classList.remove("timer-pulse");
+      timerStartBtn.textContent = "En cours…";
+      timerIntervalId = setInterval(() => {
+        timerRemainingSeconds -= 1;
+        renderTimer();
+        if (timerRemainingSeconds <= 0) {
+          stopTimerInterval();
+          timerStartBtn.textContent = "Démarrer";
+          timerDoneMsg.classList.remove("hidden");
+          timerDisplay.classList.add("timer-pulse");
+          playChime();
+        }
+      }, 1000);
+    }
+
+    timerStartBtn.addEventListener("click", startTimer);
+
+    timerResetBtn.addEventListener("click", () => {
+      stopTimerInterval();
+      timerRemainingSeconds = timerTotalSeconds;
+      timerStartBtn.textContent = "Démarrer";
+      timerDoneMsg.classList.add("hidden");
+      timerDisplay.classList.remove("timer-pulse");
+      renderTimer();
+    });
+
+    timerMinusBtn.addEventListener("click", () => {
+      if (timerIntervalId) return;
+      timerTotalSeconds = Math.max(30, timerTotalSeconds - 60);
+      timerRemainingSeconds = timerTotalSeconds;
+      renderTimer();
+    });
+
+    timerPlusBtn.addEventListener("click", () => {
+      if (timerIntervalId) return;
+      timerTotalSeconds = Math.min(600, timerTotalSeconds + 60);
+      timerRemainingSeconds = timerTotalSeconds;
+      renderTimer();
+    });
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const startTime = ctx.currentTime + i * 0.18;
+          gain.gain.setValueAtTime(0, startTime);
+          gain.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.6);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.6);
+        });
+      } catch (e) {
+        // Audio not available — the visual pulse cue still shows.
+      }
+    }
+  </script>
+
+</body>
+</html>
